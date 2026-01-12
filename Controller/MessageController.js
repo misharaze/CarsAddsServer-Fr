@@ -4,7 +4,7 @@ import { Op } from "sequelize";
 const { Message, Conversation, User, Listing, Notification } = db;
 
 /* ============================
-   СОЗДАТЬ СООБЩЕНИЕ
+   CRÉER UN MESSAGE
 ============================ */
 export async function createMessage(req, res) {
   try {
@@ -12,20 +12,20 @@ export async function createMessage(req, res) {
     const senderId = req.user.id;
 
     if (!text || !text.trim()) {
-      return res.status(400).json({ error: "Сообщение пустое" });
+      return res.status(400).json({ error: "Le message est vide" });
     }
 
     const conversation = await Conversation.findByPk(conversationId);
 
     if (!conversation) {
-      return res.status(404).json({ error: "Диалог не найден" });
+      return res.status(404).json({ error: "Conversation introuvable" });
     }
 
     if (![conversation.user1Id, conversation.user2Id].includes(senderId)) {
-      return res.status(403).json({ error: "Нет доступа" });
+      return res.status(403).json({ error: "Accès refusé" });
     }
 
-    // создаём сообщение
+    // création du message
     const message = await Message.create({
       conversationId,
       senderId,
@@ -33,32 +33,32 @@ export async function createMessage(req, res) {
       isRead: false
     });
 
-    // обновляем последнее сообщение в диалоге
+    // mise à jour du dernier message
     await conversation.update({ lastMessage: text });
 
-    // 🔔 определяем получателя
+    // 🔔 déterminer le destinataire
     const receiverId =
       senderId === conversation.user1Id
         ? conversation.user2Id
         : conversation.user1Id;
 
-    // 🔔 создаём уведомление
+    // 🔔 créer une notification
     await Notification.create({
       userId: receiverId,
       type: "message",
-      text: "Новое сообщение",
+      text: "Nouveau message",
       entityId: conversation.id
     });
 
     res.json(message);
   } catch (err) {
     console.error("createMessage error:", err);
-    res.status(500).json({ error: "Ошибка отправки сообщения" });
+    res.status(500).json({ error: "Erreur lors de l’envoi du message" });
   }
 }
 
 /* ============================
-   СПИСОК ДИАЛОГОВ
+   LISTE DES CONVERSATIONS
 ============================ */
 export async function getConversations(req, res) {
   try {
@@ -113,12 +113,12 @@ export async function getConversations(req, res) {
     res.json(result);
   } catch (err) {
     console.error("getConversations error:", err);
-    res.status(500).json({ error: "Ошибка загрузки диалогов" });
+    res.status(500).json({ error: "Erreur lors du chargement des conversations" });
   }
 }
 
 /* ============================
-   СООБЩЕНИЯ В ДИАЛОГЕ
+   MESSAGES D’UNE CONVERSATION
 ============================ */
 export async function getMessages(req, res) {
   try {
@@ -128,11 +128,11 @@ export async function getMessages(req, res) {
     const conversation = await Conversation.findByPk(id);
 
     if (!conversation) {
-      return res.status(404).json({ error: "Диалог не найден" });
+      return res.status(404).json({ error: "Conversation introuvable" });
     }
 
     if (![conversation.user1Id, conversation.user2Id].includes(userId)) {
-      return res.status(403).json({ error: "Нет доступа" });
+      return res.status(403).json({ error: "Accès refusé" });
     }
 
     const messages = await Message.findAll({
@@ -140,7 +140,7 @@ export async function getMessages(req, res) {
       order: [["createdAt", "ASC"]]
     });
 
-    // отмечаем входящие как прочитанные
+    // marquer les messages entrants comme lus
     await Message.update(
       { isRead: true },
       {
@@ -159,12 +159,12 @@ export async function getMessages(req, res) {
     );
   } catch (err) {
     console.error("getMessages error:", err);
-    res.status(500).json({ error: "Ошибка загрузки сообщений" });
+    res.status(500).json({ error: "Erreur lors du chargement des messages" });
   }
 }
 
 /* ============================
-   ОТМЕТИТЬ ПРОЧИТАННЫМИ
+   MARQUER COMME LU
 ============================ */
 export async function markAsRead(req, res) {
   try {
@@ -182,12 +182,12 @@ export async function markAsRead(req, res) {
 
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ error: "Ошибка обновления" });
+    res.status(500).json({ error: "Erreur lors de la mise à jour" });
   }
 }
 
 /* ============================
-   НАЧАТЬ ДИАЛОГ
+   DÉMARRER UNE CONVERSATION
 ============================ */
 export async function startConversation(req, res) {
   try {
@@ -196,12 +196,12 @@ export async function startConversation(req, res) {
 
     const listing = await Listing.findByPk(listingId);
     if (!listing) {
-      return res.status(404).json({ error: "Объявление не найдено" });
+      return res.status(404).json({ error: "Annonce introuvable" });
     }
 
     const ownerId = listing.userId;
     if (ownerId === senderId) {
-      return res.status(400).json({ error: "Нельзя писать самому себе" });
+      return res.status(400).json({ error: "Vous ne pouvez pas vous écrire à vous-même" });
     }
 
     let conversation = await Conversation.findOne({
@@ -230,17 +230,17 @@ export async function startConversation(req, res) {
       isRead: false
     });
 
-    // 🔔 уведомление владельцу
+    // 🔔 notification au propriétaire
     await Notification.create({
       userId: ownerId,
       type: "message",
-      text: "Вам написали по объявлению",
+      text: "Vous avez reçu un message concernant votre annonce",
       entityId: conversation.id
     });
 
     res.json({ conversationId: conversation.id });
   } catch (err) {
     console.error("startConversation error:", err);
-    res.status(500).json({ error: "Ошибка создания диалога" });
+    res.status(500).json({ error: "Erreur lors de la création de la conversation" });
   }
 }

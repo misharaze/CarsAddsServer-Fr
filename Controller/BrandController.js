@@ -14,7 +14,7 @@ export async function getBrandsFromListings(req, res) {
       raw: true
     });
 
-    // 🧠 группировка
+    // 🧠 regroupement
     const map = {};
 
     for (const item of listings) {
@@ -26,7 +26,7 @@ export async function getBrandsFromListings(req, res) {
       map[item.brand].add(item.model);
     }
 
-    // 🎯 преобразование в массив
+    // 🎯 transformation en tableau
     const result = Object.entries(map).map(([brand, models]) => ({
       name: brand,
       models: Array.from(models).map(m => ({ name: m }))
@@ -35,6 +35,6 @@ export async function getBrandsFromListings(req, res) {
     res.json(result);
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка загрузки брендов" });
+    res.status(500).json({ error: "Erreur lors du chargement des marques" });
   }
 }

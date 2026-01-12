@@ -32,6 +32,6 @@ export async function getAdminStats(req, res) {
 
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка получения статистики" });
+    res.status(500).json({ error: "Erreur lors de l'obtention des statistiques" });
   }
 }

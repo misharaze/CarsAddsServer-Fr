@@ -8,14 +8,14 @@ const { User, PasswordReset } = db;
 class PasswordController {
 
   // =========================
-  // FORGOT PASSWORD
+  // MOT DE PASSE OUBLIÉ
   // =========================
   async forgot(req, res) {
     const { email } = req.body;
 
     const user = await User.findOne({ where: { email } });
 
-    // ❗ Никогда не раскрываем, существует ли email
+    // ❗ Ne jamais révéler si l’email existe ou non
     if (!user) {
       return res.json({ ok: true });
     }
@@ -25,17 +25,17 @@ class PasswordController {
     await PasswordReset.create({
       userId: user.id,
       token,
-      expiresAt: new Date(Date.now() + 1000 * 60 * 30) // 30 минут на изменения срок действия 
+      expiresAt: new Date(Date.now() + 1000 * 60 * 30) // 30 minutes de validité
     });
 
     const link = `http://localhost:3000/reset-password/${token}`;
 
     await sendMail({
       to: user.email,
-      subject: "Восстановление пароля",
+      subject: "Réinitialisation du mot de passe",
       html: `
-        <h2>Восстановление пароля</h2>
-        <p>Нажмите кнопку ниже:</p>
+        <h2>Réinitialisation du mot de passe</h2>
+        <p>Cliquez sur le bouton ci-dessous :</p>
         <a href="${link}" style="
           display:inline-block;
           padding:12px 20px;
@@ -44,9 +44,9 @@ class PasswordController {
           border-radius:8px;
           text-decoration:none;
           font-weight:600;
-        ">Сбросить пароль</a>
+        ">Réinitialiser le mot de passe</a>
         <p style="margin-top:16px;color:#777">
-          Ссылка действительна 30 минут
+          Le lien est valable pendant 30 minutes
         </p>
       `
     });
@@ -55,7 +55,7 @@ class PasswordController {
   }
 
   // =========================
-  // RESET PASSWORD
+  // RÉINITIALISER LE MOT DE PASSE
   // =========================
   async reset(req, res) {
     const { token, password } = req.body;
@@ -63,7 +63,7 @@ class PasswordController {
     const record = await PasswordReset.findOne({ where: { token } });
 
     if (!record || record.expiresAt < new Date()) {
-      return res.status(400).json({ error: "Токен недействителен" });
+      return res.status(400).json({ error: "Le jeton est invalide ou expiré" });
     }
 
     const hash = await bcrypt.hash(password, 10);

@@ -5,15 +5,15 @@ import { uploa} from "../Middleware/Uploa.js";
 
 const router = Router();
 
-// создание объявления (только авторизованный)
+
 router.post("/", auth, uploa.single("image"), controller.createListing);
 
-// список с пагинацией и фильтрами
+
 router.get("/", controller.getListings);
 
 router.post("/admin", auth, adminOnly, uploa.single("image"), controller.createByAdmin);
 
-// удаление (только админ)
+
 router.delete("/:id", auth, adminOnly, controller.deleteListing);
 
 router.get("/:id", controller.getOneListing);

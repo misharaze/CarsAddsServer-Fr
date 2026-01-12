@@ -3,7 +3,7 @@ import db from "../Models/index.js";
 const { Notification } = db;
 
 /* ======================================
-   ✅ СОЗДАТЬ УВЕДОМЛЕНИЕ (внутренний вызов)
+   ✅ CRÉER UNE NOTIFICATION (appel interne)
 ====================================== */
 export async function createNotification(userId, text) {
   try {
@@ -13,12 +13,12 @@ export async function createNotification(userId, text) {
       isRead: false
     });
   } catch (e) {
-    console.error("Ошибка создания уведомления:", e);
+    console.error("Erreur lors de la création de la notification :", e);
   }
 }
 
 /* ======================================
-   ✅ ПОЛУЧИТЬ ВСЕ УВЕДОМЛЕНИЯ ПОЛЬЗОВАТЕЛЯ
+   ✅ OBTENIR TOUTES LES NOTIFICATIONS DE L’UTILISATEUR
 ====================================== */
 export async function getNotifications(req, res) {
   try {
@@ -30,12 +30,12 @@ export async function getNotifications(req, res) {
     res.json(notifications);
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка загрузки уведомлений" });
+    res.status(500).json({ error: "Erreur lors du chargement des notifications" });
   }
 }
 
 /* ======================================
-   ✅ КОЛИЧЕСТВО НЕПРОЧИТАННЫХ
+   ✅ NOMBRE DE NOTIFICATIONS NON LUES
 ====================================== */
 export async function getUnreadCount(req, res) {
   try {
@@ -49,12 +49,12 @@ export async function getUnreadCount(req, res) {
     res.json({ count });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка подсчета" });
+    res.status(500).json({ error: "Erreur lors du calcul" });
   }
 }
 
 /* ======================================
-   ✅ ОТМЕТИТЬ КАК ПРОЧИТАННОЕ
+   ✅ MARQUER COMME LU
 ====================================== */
 export async function markAsRead(req, res) {
   try {
@@ -68,12 +68,12 @@ export async function markAsRead(req, res) {
     res.json({ success: true });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка обновления" });
+    res.status(500).json({ error: "Erreur lors de la mise à jour" });
   }
 }
 
 /* ======================================
-   ✅ ОЧИСТИТЬ ВСЕ УВЕДОМЛЕНИЯ
+   ✅ SUPPRIMER TOUTES LES NOTIFICATIONS
 ====================================== */
 export async function clearNotifications(req, res) {
   try {
@@ -84,6 +84,6 @@ export async function clearNotifications(req, res) {
     res.json({ success: true });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка очистки" });
+    res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 }

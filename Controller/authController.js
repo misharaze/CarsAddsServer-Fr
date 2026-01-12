@@ -6,19 +6,19 @@ import { Op } from "sequelize";
 const { User, Listing, Favorite } = db;
 
 /* ==========================
-   ✅ РЕГИСТРАЦИЯ
+   ✅ INSCRIPTION
 ========================== */
 export async function register(req, res) {
   try {
     const { name, email, password } = req.body;
 
     if (!email || !password || !name) {
-      return res.status(400).json({ error: "Заполните все поля" });
+      return res.status(400).json({ error: "Veuillez remplir tous les champs" });
     }
 
     const candidate = await User.findOne({ where: { email } });
     if (candidate) {
-      return res.status(400).json({ error: "Пользователь уже существует" });
+      return res.status(400).json({ error: "L'utilisateur existe déjà" });
     }
 
     const hash = await bcrypt.hash(password, 10);
@@ -27,8 +27,8 @@ export async function register(req, res) {
       name,
       email,
       password: hash,
-      role: "user",     // 🔐 всегда user
-      isBanned: false  // ✅ чтобы не падало
+      role: "user",     // 🔐 toujours user
+      isBanned: false
     });
 
     const token = jwt.sign(
@@ -41,27 +41,27 @@ export async function register(req, res) {
 
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка регистрации" });
+    res.status(500).json({ error: "Erreur lors de l'inscription" });
   }
 }
 
 /* ==========================
-   ✅ ЛОГИН
+   ✅ CONNEXION
 ========================== */
 export async function login(req, res) {
   const { email, password } = req.body;
 
   const user = await User.findOne({ where: { email } });
   if (!user) {
-    return res.status(401).json({ error: "Неверные данные" });
+    return res.status(401).json({ error: "Identifiants incorrects" });
   }
 
   const valid = await bcrypt.compare(password, user.password);
   if (!valid) {
-    return res.status(401).json({ error: "Неверные данные" });
+    return res.status(401).json({ error: "Identifiants incorrects" });
   }
 
-  // 🔐 ЕСЛИ ВКЛЮЧЁН 2FA
+  // 🔐 SI 2FA ACTIVÉ
   if (user.twoFactorEnabled) {
     const code = Math.floor(100000 + Math.random() * 900000).toString();
 
@@ -71,11 +71,11 @@ export async function login(req, res) {
 
     await sendMail({
       to: user.email,
-      subject: "Код подтверждения входа",
+      subject: "Code de confirmation de connexion",
       html: `
-        <h2>Код подтверждения</h2>
+        <h2>Code de confirmation</h2>
         <p><b>${code}</b></p>
-        <p>Действителен 5 минут</p>
+        <p>Valide pendant 5 minutes</p>
       `
     });
 
@@ -85,7 +85,7 @@ export async function login(req, res) {
     });
   }
 
-  // обычный логин без 2FA
+  // connexion standard sans 2FA
   const token = jwt.sign(
     {
       id: user.id,
@@ -100,7 +100,7 @@ export async function login(req, res) {
 }
 
 /* ==========================
-   ✅ ПРОФИЛЬ + АНАЛИТИКА
+   ✅ PROFIL + STATISTIQUES
 ========================== */
 export async function getProfileStats(req, res) {
   try {
@@ -142,13 +142,12 @@ export async function getProfileStats(req, res) {
 
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка профиля" });
+    res.status(500).json({ error: "Erreur du profil" });
   }
 }
 
-
 /* ==========================
-   ✅ СМЕНА ПАРОЛЯ
+   ✅ CHANGEMENT DE MOT DE PASSE
 ========================== */
 export async function updatePassword(req, res) {
   try {
@@ -159,7 +158,7 @@ export async function updatePassword(req, res) {
 
     const isValid = await bcrypt.compare(oldPassword, user.password);
     if (!isValid) {
-      return res.status(400).json({ error: "Старый пароль неверный" });
+      return res.status(400).json({ error: "Ancien mot de passe incorrect" });
     }
 
     const hash = await bcrypt.hash(newPassword, 10);
@@ -169,27 +168,26 @@ export async function updatePassword(req, res) {
       { where: { id: userId } }
     );
 
-    res.json({ message: "Пароль обновлён" });
+    res.json({ message: "Mot de passe mis à jour" });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка смены пароля" });
+    res.status(500).json({ error: "Erreur lors du changement de mot de passe" });
   }
 }
-
 
 export async function getProfile(req, res) {
   try {
     const user = await User.findByPk(req.user.id, {
-
-      attributes: ["id",
-         "name",
-         "email",
-         "role",
-         "phone", 
-         "city", 
-         "about", 
-         "createdAt"
-        ]
+      attributes: [
+        "id",
+        "name",
+        "email",
+        "role",
+        "phone",
+        "city",
+        "about",
+        "createdAt"
+      ]
     });
 
     const listings = await Listing.findAll({
@@ -216,11 +214,11 @@ export async function getProfile(req, res) {
     });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка профиля" });
+    res.status(500).json({ error: "Erreur du profil" });
   }
 }
 
-/* ✅ ОБНОВИТЬ ПРОФИЛЬ */
+/* ✅ METTRE À JOUR LE PROFIL */
 export async function updateProfile(req, res) {
   try {
     const { name, phone, city, about } = req.body;
@@ -237,9 +235,10 @@ export async function updateProfile(req, res) {
     res.json(updated);
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка обновления профиля" });
+    res.status(500).json({ error: "Erreur lors de la mise à jour du profil" });
   }
 }
+
 export async function verify2FA(req, res) {
   const { userId, code } = req.body;
 
@@ -249,7 +248,7 @@ export async function verify2FA(req, res) {
     user.twoFactorCode !== code ||
     user.twoFactorExpires < new Date()
   ) {
-    return res.status(400).json({ error: "Неверный код" });
+    return res.status(400).json({ error: "Code invalide" });
   }
 
   user.twoFactorCode = null;

@@ -5,6 +5,6 @@ export async function checkVinController(req, res) {
     const data = await checkVin(req.params.vin);
     res.json(data);
   } catch (e) {
-    res.status(500).json({ error: "Ошибка VIN проверки" });
+    res.status(500).json({ error: "Erreur lors de la vérification VIN" });
   }
 }

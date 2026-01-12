@@ -15,7 +15,7 @@ export const getUsers = async (req, res) => {
     });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка загрузки пользователей" });
+    res.status(500).json({ error: "Erreur lors du chargement des utilisateurs" });
   }
 };
 
@@ -25,7 +25,9 @@ export const updateUserRole = async (req, res) => {
     const { role } = req.body;
     const user = await User.findByPk(req.params.id);
 
-    if (!user) return res.status(404).json({ error: "Пользователь не найден" });
+    if (!user) {
+      return res.status(404).json({ error: "Utilisateur introuvable" });
+    }
 
     user.role = role;
     await user.save();
@@ -33,7 +35,7 @@ export const updateUserRole = async (req, res) => {
     res.json({ success: true, user });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка обновления роли" });
+    res.status(500).json({ error: "Erreur lors de la mise à jour du rôle" });
   }
 };
 
@@ -43,7 +45,9 @@ export const toggleBan = async (req, res) => {
     const { isBanned } = req.body;
     const user = await User.findByPk(req.params.id);
 
-    if (!user) return res.status(404).json({ error: "Пользователь не найден" });
+    if (!user) {
+      return res.status(404).json({ error: "Utilisateur introuvable" });
+    }
 
     user.isBanned = isBanned;
     await user.save();
@@ -51,7 +55,7 @@ export const toggleBan = async (req, res) => {
     res.json({ success: true, user });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка блокировки" });
+    res.status(500).json({ error: "Erreur lors du blocage de l'utilisateur" });
   }
 };
 
@@ -59,12 +63,15 @@ export const toggleBan = async (req, res) => {
 export const deleteUser = async (req, res) => {
   try {
     const user = await User.findByPk(req.params.id);
-    if (!user) return res.status(404).json({ error: "Пользователь не найден" });
+
+    if (!user) {
+      return res.status(404).json({ error: "Utilisateur introuvable" });
+    }
 
     await user.destroy();
     res.json({ success: true });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка удаления пользователя" });
+    res.status(500).json({ error: "Erreur lors de la suppression de l'utilisateur" });
   }
 };

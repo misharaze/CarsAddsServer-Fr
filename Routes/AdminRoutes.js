@@ -22,7 +22,7 @@ import { getAdminStats } from "../Controller/StatsController.js";
 
 const router = Router();
 
-// 🔐 ТОЛЬКО АДМИН
+
 router.use(auth, adminOnly);
 
 /* ===== LISTINGS ===== */

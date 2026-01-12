@@ -23,7 +23,7 @@ class ProfilController {
       });
 
       if (!user) {
-        return res.status(404).json({ message: "Пользователь не найден" });
+        return res.status(404).json({ message: "Utilisateur introuvable" });
       }
 
       const listings = await Listing.findAll({
@@ -40,14 +40,14 @@ class ProfilController {
         stats: {
           listings: listings.length,
           favorites: favoritesCount,
-          lastMonth: listings.length // пока заглушка
+          lastMonth: listings.length // valeur temporaire
         },
         listings
       });
 
     } catch (e) {
       console.error(e);
-      res.status(500).json({ message: "Ошибка профиля" });
+      res.status(500).json({ message: "Erreur du profil" });
     }
   }
 
@@ -59,7 +59,7 @@ class ProfilController {
 
       const user = await User.findByPk(userId);
       if (!user) {
-        return res.status(404).json({ message: "Пользователь не найден" });
+        return res.status(404).json({ message: "Utilisateur introuvable" });
       }
 
       await user.update({
@@ -70,37 +70,38 @@ class ProfilController {
         avatar
       });
 
-      res.json({ message: "Профиль обновлён", user });
+      res.json({ message: "Profil mis à jour", user });
 
     } catch (e) {
       console.error(e);
-      res.status(500).json({ message: "Ошибка обновления профиля" });
+      res.status(500).json({ message: "Erreur lors de la mise à jour du profil" });
     }
   }
 
-async uploadAvatar(req, res) {
+  // 🔹 POST /api/user/avatar
+  async uploadAvatar(req, res) {
     try {
       if (!req.file) {
-        return res.status(400).json({ message: "Файл не загружен" });
+        return res.status(400).json({ message: "Aucun fichier téléchargé" });
       }
-  
+
       const user = await User.findByPk(req.user.id);
       if (!user) {
-        return res.status(404).json({ message: "Пользователь не найден" });
+        return res.status(404).json({ message: "Utilisateur introuvable" });
       }
-  
+
       const avatarPath = `/uploads/avatars/${req.file.filename}`;
-  
+
       await user.update({ avatar: avatarPath });
-  
+
       res.json({
-        message: "Аватар обновлён",
+        message: "Avatar mis à jour",
         avatar: avatarPath
       });
-  
+
     } catch (e) {
       console.error(e);
-      res.status(500).json({ message: "Ошибка загрузки аватара" });
+      res.status(500).json({ message: "Erreur lors du téléchargement de l’avatar" });
     }
   }
 }

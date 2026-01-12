@@ -11,11 +11,11 @@ export async function toggleFavorite(req, res) {
 
   if (exist) {
     await exist.destroy();
-    return res.json({ message: "Удалено из избранного" });
+    return res.json({ message: "Retiré des favoris" });
   }
 
   await Favorite.create({ userId, listingId });
-  res.json({ message: "Добавлено в избранное" });
+  res.json({ message: "Ajouté aux favoris" });
 }
 
 export async function getFavorites(req, res) {

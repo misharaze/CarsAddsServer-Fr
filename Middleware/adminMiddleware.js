@@ -20,17 +20,17 @@ export default async function adminMiddleware(req, res, next) {
 
     const user = await User.findByPk(decoded.id);
     if (!user) {
-      return res.status(401).json({ error: "Пользователь не найден" });
+      return res.status(401).json({ error: "Utilisateur non trouvé" });
     }
 
     if (user.role !== "admin") {
-      return res.status(403).json({ error: "Нет прав администратора" });
+      return res.status(403).json({ error: "pas de  droit admininistrateur " });
     }
 
     req.user = user;
     next();
   } catch (e) {
     console.error("ADMIN MIDDLEWARE ERROR:", e);
-    return res.status(401).json({ error: "Недействительный токен" });
+    return res.status(401).json({ error: "Token non correct" });
   }
 }

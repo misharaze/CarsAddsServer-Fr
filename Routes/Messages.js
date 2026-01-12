@@ -11,7 +11,7 @@ import {
 
 const router = Router();
 
-router.post("/start", auth, startConversation); // 👈 ВАЖНО: ВВЕРХУ
+router.post("/start", auth, startConversation);
 router.post("/", auth, createMessage);
 
 router.get("/conversations", auth, getConversations);

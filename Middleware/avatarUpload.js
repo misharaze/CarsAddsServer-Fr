@@ -14,7 +14,7 @@ const storage = multer.diskStorage({
 
 const fileFilter = (_, file, cb) => {
   if (!file.mimetype.startsWith("image/")) {
-    cb(new Error("Только изображения"), false);
+    cb(new Error("Image uniquement"), false);
   } else {
     cb(null, true);
   }

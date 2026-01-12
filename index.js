@@ -22,7 +22,7 @@ import notificationRoutes from "./Routes/NotificationRoutes.js";
 import messageRoutes from "./Routes/Messages.js";
 const app = express();
 
-/* ================= BASIC MIDDLEWARE ================= */
+
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" }
@@ -85,12 +85,12 @@ const start = async () => {
     await db.sequelize.authenticate();
     await db.sequelize.sync({ alter: false });
 
-    console.log("✅ База подключена");
+    console.log("✅ base de données connectés");
     app.listen(PORT, () =>
-      console.log(`🚀 Сервер запущен на ${PORT}`)
+      console.log(`🚀 serveur lancé sur ${PORT}`)
     );
   } catch (e) {
-    console.error("❌ Ошибка запуска:", e);
+    console.error("❌ erreur est survenue:", e);
   }
 };
 

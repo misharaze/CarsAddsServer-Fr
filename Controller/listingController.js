@@ -2,19 +2,17 @@ import db from "../Models/index.js";
 import cloudinary from "../Config/cloudinary.js"; 
 import { Op } from "sequelize";
 import { createNotification } from "./NotificationController.js";
+
 const { Listing, User } = db;
 
-// ✅ CREATE
+// ✅ CRÉATION D'ANNONCE
 export async function createListing(req, res) {
   try {
     Object.keys(req.body).forEach(key => {
       if (req.body[key] === "") {
-        req.body[key] = null;     // ← PostgreSQL принимает null, но не ""
+        req.body[key] = null; // ← PostgreSQL accepte null mais pas ""
       }
     });
-
-
-
 
     const {
       brand, model, year, price, mileage,
@@ -29,7 +27,9 @@ export async function createListing(req, res) {
       const base64 = req.file.buffer.toString("base64");
       const dataURI = `data:${req.file.mimetype};base64,${base64}`;
 
-      const result = await cloudinary.uploader.upload(dataURI, { folder: "car-portal" });
+      const result = await cloudinary.uploader.upload(dataURI, {
+        folder: "car-portal"
+      });
       imageUrl = result.secure_url;
     }
 
@@ -52,21 +52,20 @@ export async function createListing(req, res) {
       userId: req.user.id
     });
 
-
     await createNotification(
       req.user.id,
-      `Ваше объявление ${brand} ${model} создано и отправлено на модерацию`
+      `Votre annonce ${brand} ${model} a été créée et envoyée en modération`
     );
 
     res.json(listing);
 
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка создания объявления" });
+    res.status(500).json({ error: "Erreur lors de la création de l'annonce" });
   }
 }
 
-// ✅ GET
+// ✅ LISTE DES ANNONCES
 export async function getListings(req, res) {
   try {
     const {
@@ -97,46 +96,30 @@ export async function getListings(req, res) {
 
     const priceMin = Number(minPrice);
     const priceMax = Number(maxPrice);
-    
+
     if (!Number.isNaN(priceMin) || !Number.isNaN(priceMax)) {
       where.price = {};
-    
-      if (!Number.isNaN(priceMin)) {
-        where.price[Op.gte] = priceMin;
-      }
-    
-      if (!Number.isNaN(priceMax)) {
-        where.price[Op.lte] = priceMax;
-      }
+      if (!Number.isNaN(priceMin)) where.price[Op.gte] = priceMin;
+      if (!Number.isNaN(priceMax)) where.price[Op.lte] = priceMax;
     }
-    
 
-     // 🚗 MILEAGE
+    // 🚗 KILOMÉTRAGE
     const mileageMin = Number(minMileage);
     const mileageMax = Number(maxMileage);
-    
-
 
     if (!Number.isNaN(mileageMin) || !Number.isNaN(mileageMax)) {
       where.mileage = {};
-    
-      if (!Number.isNaN(mileageMin)) {
-        where.mileage[Op.gte] = mileageMin;
-      }
-    
-      if (!Number.isNaN(mileageMax)) {
-        where.mileage[Op.lte] = mileageMax;
-      }
+      if (!Number.isNaN(mileageMin)) where.mileage[Op.gte] = mileageMin;
+      if (!Number.isNaN(mileageMax)) where.mileage[Op.lte] = mileageMax;
     }
-    
+
     const offset = (page - 1) * limit;
 
     const { rows, count } = await Listing.findAndCountAll({
       where,
       order: [["createdAt", "DESC"]],
       limit: Number(limit),
-      offset,
-      
+      offset
     });
 
     res.json({
@@ -147,29 +130,30 @@ export async function getListings(req, res) {
     });
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка получения списка" });
+    res.status(500).json({ error: "Erreur lors de la récupération des annonces" });
   }
 }
 
-// ✅ DELETE
+// ✅ SUPPRESSION
 export async function deleteListing(req, res) {
   try {
     await Listing.destroy({ where: { id: req.params.id } });
-    res.json({ message: "Удалено" });
+    res.json({ message: "Annonce supprimée" });
   } catch (e) {
-    res.status(500).json({ error: "Ошибка удаления" });
+    res.status(500).json({ error: "Erreur lors de la suppression" });
   }
 }
 
-/* ========= АДМИН-ЧАСТЬ ========= */
+/* ========= PARTIE ADMIN ========= */
 
-// 1) Получить ВСЕ объявления (любой статус)
+// 1) Toutes les annonces (tous statuts)
 export async function adminGetListings(req, res) {
   try {
     const { page = 1, limit = 20, status, search } = req.query;
     const where = {};
 
     if (status) where.status = status;
+
     if (search) {
       where[Op.or] = [
         { brand: { [Op.iLike]: `%${search}%` } },
@@ -196,18 +180,18 @@ export async function adminGetListings(req, res) {
 
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка adminGetListings" });
+    res.status(500).json({ error: "Erreur adminGetListings" });
   }
 }
 
-// 2) Изменить статус объявления
+// 2) Mise à jour du statut
 export async function adminUpdateStatus(req, res) {
   try {
     const { id } = req.params;
     const { status } = req.body;
 
     if (!["pending", "approved", "rejected"].includes(status)) {
-      return res.status(400).json({ error: "Некорректный статус" });
+      return res.status(400).json({ error: "Statut invalide" });
     }
 
     await Listing.update(
@@ -218,33 +202,29 @@ export async function adminUpdateStatus(req, res) {
       { where: { id } }
     );
 
-    // 🔥 НАСТОЯЩЕЕ объявление
     const updated = await Listing.findByPk(id);
 
     let text = "";
 
     if (status === "approved") {
-      text = `Ваше объявление "${updated.brand} ${updated.model}" одобрено!`;
+      text = `Votre annonce "${updated.brand} ${updated.model}" a été approuvée !`;
     }
 
     if (status === "rejected") {
-      text = `Ваше объявление "${updated.brand} ${updated.model}" отклонено администратором.`;
+      text = `Votre annonce "${updated.brand} ${updated.model}" a été rejetée par l'administrateur.`;
     }
 
-    // 🔥 Отправляем уведомление владельцу
     await createNotification(updated.userId, text);
 
     res.json(updated);
 
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка изменения статуса" });
+    res.status(500).json({ error: "Erreur lors du changement de statut" });
   }
 }
 
-
-// 3) Редактирование объявления (частичное)
-
+// 3) Édition partielle (admin)
 export async function adminUpdateListing(req, res) {
   try {
     const { id } = req.params;
@@ -267,11 +247,11 @@ export async function adminUpdateListing(req, res) {
     res.json(updated);
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка редактирования объявления" });
+    res.status(500).json({ error: "Erreur lors de la modification de l'annonce" });
   }
 }
 
-
+// 4) Création par l'admin
 export async function createByAdmin(req, res) {
   try {
     const {
@@ -293,7 +273,7 @@ export async function createByAdmin(req, res) {
     } = req.body;
 
     if (!brand || !model || !price) {
-      return res.status(400).json({ error: "Заполните обязательные поля" });
+      return res.status(400).json({ error: "Veuillez remplir les champs obligatoires" });
     }
 
     let imageUrl = null;
@@ -325,7 +305,6 @@ export async function createByAdmin(req, res) {
       description,
       vin,
       image: imageUrl,
-
       userId: userId || req.user.id,
       status: "approved",
       isActive: true
@@ -334,10 +313,11 @@ export async function createByAdmin(req, res) {
     res.json(listing);
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: "Ошибка создания объявления" });
+    res.status(500).json({ error: "Erreur lors de la création de l'annonce" });
   }
 }
 
+// 5) Obtenir une annonce
 export async function getOneListing(req, res) {
   try {
     const listing = await Listing.findByPk(req.params.id, {
@@ -345,40 +325,40 @@ export async function getOneListing(req, res) {
     });
 
     if (!listing) {
-      return res.status(404).json({ error: "Не найдено" });
+      return res.status(404).json({ error: "Annonce introuvable" });
     }
 
     res.json(listing);
   } catch (e) {
-    res.status(500).json({ error: "Ошибка загрузки" });
+    res.status(500).json({ error: "Erreur lors du chargement" });
   }
 }
-// ✅ МАССОВОЕ СОЗДАНИЕ ОБЪЯВЛЕНИЙ (АДМИН)
+
+// ✅ CRÉATION EN MASSE (ADMIN)
 export async function bulkCreateListings(req, res) {
   try {
-    const { listings } = req.body; // массив объявлений
+    const { listings } = req.body;
 
     if (!Array.isArray(listings) || listings.length === 0) {
-      return res.status(400).json({ error: "Передай массив объявлений" });
+      return res.status(400).json({ error: "Veuillez fournir un tableau d'annonces" });
     }
 
     const prepared = listings.map(item => ({
       ...item,
-      userId: req.user.id,   // ✅ админ как владелец
-      status: "approved",   // ✅ сразу одобрены
+      userId: req.user.id,
+      status: "approved",
       isActive: true
     }));
 
     const result = await Listing.bulkCreate(prepared);
 
     res.json({
-      message: `✅ Загружено ${result.length} объявлений`,
+      message: `✅ ${result.length} annonces ont été importées`,
       items: result
     });
 
   } catch (e) {
     console.error(e);
-    res.status(500).json({ error: "Ошибка массовой загрузки" });
+    res.status(500).json({ error: "Erreur lors de l'importation en masse" });
   }
 }
-
